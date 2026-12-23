@@ -132,6 +132,25 @@ dotnet test --configuration Release
 
 The test project uses xUnit v3, Moq, MockHttp, and Coverlet.
 
+## Performance
+
+Measured on one laptop (Intel Core i5-10500H, 12 threads, Windows 11, .NET 10 Release build), with the load generator running on the same machine:
+
+| Scenario | Result |
+| --- | --- |
+| Single conversion, rates cached | 0.30 ms median, 0.35 ms p95 |
+| Rate refresh from the ECB feed | about 200 ms median |
+| 32 concurrent clients, 1 conversion per request | about 13,800 requests/s, 2.5 ms p95 |
+| 32 concurrent clients, 100 conversions per request | about 8,900 requests/s (890,000 conversions/s), 4.1 ms p95 |
+
+Load figures are the median of three 5-second rounds. They describe this setup, not a production deployment. The cache keeps the ECB round trip out of normal requests.
+
+To reproduce, start the API and run:
+
+```bash
+node benchmarks/run.mjs http://localhost:8080
+```
+
 ## Known limitations
 
 - The cache is local to one process and is not shared across replicas.
