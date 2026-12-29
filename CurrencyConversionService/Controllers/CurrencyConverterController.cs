@@ -21,7 +21,7 @@ public class CurrencyConverterController(ICurrencyConverterService currencyConve
     /// <param name="conversionRequests">List of conversion requests.</param>
     /// <returns>List of conversion results.</returns>
     /// <response code="200">Returns the list of converted amounts.</response>
-    /// <response code="400">If any currency code is invalid.</response>
+    /// <response code="400">If any currency code is invalid or has no current rate.</response>
     [HttpPost("convert")]
     public async Task<IActionResult> BulkConvert([FromBody] List<ConversionIn> conversionRequests)
     {
@@ -40,6 +40,13 @@ public class CurrencyConverterController(ICurrencyConverterService currencyConve
             {
                 invalidCurrencies.Add(request.ToCurrency);
             }
+        }
+
+        if (invalidCurrencies.Count == 0)
+        {
+            // A known code can still be missing from the current ECB feed.
+            invalidCurrencies.AddRange(await currencyConverterService.GetUnavailableCurrenciesAsync(
+                conversionRequests.SelectMany(request => new[] { request.FromCurrency, request.ToCurrency })));
         }
 
         if (invalidCurrencies.Count > 0)

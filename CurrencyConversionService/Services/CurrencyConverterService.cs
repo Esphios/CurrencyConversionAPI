@@ -36,6 +36,14 @@ public class CurrencyConverterService(
         }
     }
 
+    public async Task<string[]> GetUnavailableCurrenciesAsync(IEnumerable<string> currencies)
+    {
+        Dictionary<string, decimal> rates = await GetRatesAsync();
+        return [.. currencies
+            .Where(currency => !rates.ContainsKey(currency))
+            .Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
+
     public async Task UpdateBulkRatesAsync()
     {
         _ = await GetRatesAsync(true);
@@ -73,7 +81,8 @@ public class CurrencyConverterService(
                         .Where(x => x.Attribute("currency") != null)
                         .ToDictionary(
                             x => x.Attribute("currency")!.Value,
-                            x => decimal.Parse(x.Attribute("rate")!.Value, CultureInfo.InvariantCulture));
+                            x => decimal.Parse(x.Attribute("rate")!.Value, CultureInfo.InvariantCulture),
+                            StringComparer.OrdinalIgnoreCase);
 
         rates["EUR"] = 1m; // ECB rates are relative to EUR
         return rates;

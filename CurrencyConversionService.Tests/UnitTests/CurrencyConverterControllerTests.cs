@@ -58,6 +58,24 @@ public class CurrencyConverterControllerTests
     }
 
     [Fact]
+    public async Task BulkConvert_ReturnsBadRequest_WhenRateIsUnavailable()
+    {
+        // Arrange
+        List<ConversionIn> conversionRequests =
+        [
+            new() { FromCurrency = "BGN", ToCurrency = "EUR", Amount = 100m }
+        ];
+        _ = _serviceMock.Setup(s => s.GetUnavailableCurrenciesAsync(It.IsAny<IEnumerable<string>>())).ReturnsAsync(["BGN"]);
+
+        // Act
+        BadRequestObjectResult? result = await _controller.BulkConvert(conversionRequests) as BadRequestObjectResult;
+
+        // Assert
+        Assert.Equal("Invalid currencies: BGN. Please use valid currency codes.", result!.Value);
+        _serviceMock.Verify(s => s.ConvertAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<decimal>()), Times.Never);
+    }
+
+    [Fact]
     public async Task UpdateRates_ReturnsNoContent()
     {
         // Act
