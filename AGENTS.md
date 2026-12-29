@@ -10,7 +10,7 @@ ECB, usa cache em memória e retorna os valores convertidos.
 
 | Categoria | Tecnologia | Evidência | Uso |
 | --- | --- | --- | --- |
-| Runtime | .NET 8 | `CurrencyConversionService/*.csproj` | API e testes |
+| Runtime | .NET 10 | `CurrencyConversionService/*.csproj` | API e testes |
 | Web API | ASP.NET Core | `CurrencyConversionService/Program.cs`, `Startup.cs` | Pipeline HTTP e DI |
 | Integração HTTP | `HttpClient` | `Services/CurrencyConverterService.cs` | Consulta ao ECB |
 | Cache | `IMemoryCache` | `Startup.cs`, `ServiceCollectionExtensions.cs` | Cache de taxas |
@@ -52,6 +52,6 @@ dotnet run --project .\CurrencyConversionService\CurrencyConversionService.cspro
 
 ## Peculiaridades do Projeto
 
-- O projeto ainda usa o padrão `Program.cs` + `Startup.cs`, mesmo sendo .NET 8.
+- O projeto ainda usa o padrão `Program.cs` + `Startup.cs`, mesmo sendo .NET 10.
 - O comportamento correto depende de fallback para dados de cache quando o ECB falha.
 - O histórico de commits é informal; não há evidência forte de Conventional Commits.
