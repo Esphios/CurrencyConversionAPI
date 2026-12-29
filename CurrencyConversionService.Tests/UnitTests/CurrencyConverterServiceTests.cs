@@ -207,6 +207,39 @@ public class CurrencyConverterServiceTests
         Assert.Equal(1.3m, result["USD"]);
         Assert.Equal(1m, result["EUR"]);
     }
+
+    [Theory]
+    [InlineData("usd", "eur")]
+    [InlineData("Usd", "EUR")]
+    public async Task ConvertAsync_IgnoresCurrencyCase(string fromCurrency, string toCurrency)
+    {
+        // Arrange
+        const string xml = @"<Envelope><Cube currency='USD' rate='1.2' /></Envelope>";
+        _ = _httpMessageHandler.When("http://example.com").Respond("application/xml", xml);
+        _ = _configurationMock.Setup(c => c["CurrencyConverter:EcbRatesUrl"]).Returns("http://example.com");
+
+        // Act
+        decimal result = await _service.ConvertAsync(fromCurrency, toCurrency, 100m);
+
+        // Assert
+        Assert.Equal(83.33m, result, 2);
+    }
+
+    [Fact]
+    public async Task GetUnavailableCurrenciesAsync_ReturnsDistinctCodesWithoutRate()
+    {
+        // Arrange
+        const string xml = @"<Envelope><Cube currency='USD' rate='1.2' /></Envelope>";
+        _ = _httpMessageHandler.When("http://example.com").Respond("application/xml", xml);
+        _ = _configurationMock.Setup(c => c["CurrencyConverter:EcbRatesUrl"]).Returns("http://example.com");
+
+        // Act
+        string[] result = await _service.GetUnavailableCurrenciesAsync(["usd", "EUR", "BGN", "bgn", "5"]);
+
+        // Assert
+        Assert.Equal(["BGN", "5"], result);
+    }
+
     [Theory]
     [InlineData("en-US")]
     [InlineData("pt-BR")]

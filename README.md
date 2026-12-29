@@ -47,7 +47,7 @@ Example request:
 ]
 ```
 
-Invalid currency codes produce a `400 Bad Request` response listing the unsupported values.
+Currency codes are case-insensitive. Codes that are invalid, or that have no rate in the current ECB feed, produce a `400 Bad Request` response listing them.
 
 ## Cache and resilience
 
